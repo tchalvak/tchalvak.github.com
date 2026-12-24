@@ -38,6 +38,7 @@
     });
 
 
+    // Keep generated colors easy to compare in HSL, but expose standard hex values to users.
     const hslToHex = function (hue, saturation, lightness) {
         const saturationRatio = saturation / 100;
         const lightnessRatio = lightness / 100;
@@ -69,6 +70,7 @@
         return '#' + toHex(red) + toHex(green) + toHex(blue);
     };
 
+    // Build a coordinated palette rather than unrelated random colors, then sync its copy labels.
     const randomizePalette = function () {
         const swatches = document.querySelectorAll('.color-swatch');
         const baseHue = Math.floor(Math.random() * 360);
