@@ -1,6 +1,7 @@
 (function () {
     // Theme changing functionality
     const STORAGE_KEY = 'site-theme';
+    const PALETTE_STORAGE_KEY = 'site-color-palette';
 
 
     const applyTheme = function (theme) {
@@ -70,28 +71,48 @@
         return '#' + toHex(red) + toHex(green) + toHex(blue);
     };
 
-    // Build a coordinated palette rather than unrelated random colors, then sync its copy labels.
-    const randomizePalette = function () {
-        const swatches = document.querySelectorAll('.color-swatch');
-        const baseHue = Math.floor(Math.random() * 360);
-        const spread = 18 + Math.floor(Math.random() * 42);
-        const offsetDirection = Math.random() > 0.5 ? 1 : -1;
-
-        swatches.forEach(function (swatch, index) {
-            const hue = (baseHue + (offsetDirection * spread * (index - 2)) + 360) % 360;
-            const saturation = 48 + Math.floor(Math.random() * 28);
-            const lightness = 58 + Math.floor(Math.random() * 18);
-            const color = hslToHex(hue, saturation, lightness);
+    const applyPalette = function (colors) {
+        document.querySelectorAll('.color-swatch').forEach(function (swatch, index) {
+            const color = colors[index];
             swatch.style.background = color;
             swatch.title = color;
             swatch.setAttribute('aria-label', 'Copy ' + color);
         });
     };
 
-    document.addEventListener('DOMContentLoaded', function () {
-        randomizePalette();
+    // Build a coordinated palette rather than unrelated random colors, then sync its copy labels.
+    const randomizePalette = function () {
+        const swatches = document.querySelectorAll('.color-swatch');
+        const baseHue = Math.floor(Math.random() * 360);
+        const spread = 18 + Math.floor(Math.random() * 42);
+        const offsetDirection = Math.random() > 0.5 ? 1 : -1;
+        const colors = [];
 
-        document.querySelectorAll('.color-swatch').forEach(function (swatch) {
+        swatches.forEach(function (swatch, index) {
+            const hue = (baseHue + (offsetDirection * spread * (index - 2)) + 360) % 360;
+            const saturation = 48 + Math.floor(Math.random() * 28);
+            const lightness = 58 + Math.floor(Math.random() * 18);
+            colors.push(hslToHex(hue, saturation, lightness));
+        });
+        applyPalette(colors);
+        localStorage.setItem(PALETTE_STORAGE_KEY, colors.join(','));
+    };
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const swatches = document.querySelectorAll('.color-swatch');
+        const savedColors = (localStorage.getItem(PALETTE_STORAGE_KEY) || '').split(',');
+        const hasSavedPalette = savedColors.length === swatches.length &&
+            savedColors.every(function (color) {
+                return /^#[0-9a-f]{6}$/i.test(color);
+            });
+
+        if (hasSavedPalette) {
+            applyPalette(savedColors);
+        } else {
+            randomizePalette();
+        }
+
+        swatches.forEach(function (swatch) {
             swatch.addEventListener('click', function () {
                 const color = swatch.title;
                 const feedback = function () {
