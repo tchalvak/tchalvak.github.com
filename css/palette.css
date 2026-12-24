@@ -15,6 +15,8 @@
 .color-swatch {
     width: 48px;
     height: 48px;
+    padding: 0;
+    border: 2px solid rgba(255, 255, 255, 0.3);
     border-radius: 50%;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
     transition: transform 150ms ease, box-shadow 150ms ease;
@@ -28,8 +30,13 @@
             7% 92%,
             0% 50%,
             7% 8%);
-    border: 2px solid rgba(255, 255, 255, 0.3);
     position: relative;
+}
+
+.color-swatch:focus-visible,
+.color-palette-label:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
 }
 
 .color-swatch:hover {
@@ -37,35 +44,41 @@
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
 }
 
-/* Define the palette colors */
-.swatch-rose {
+.color-swatch:nth-child(1) {
     background: #f4cbd0;
 }
 
-.swatch-mauve {
+.color-swatch:nth-child(2) {
     background: #eca6b0;
 }
 
-.swatch-coral {
+.color-swatch:nth-child(3) {
     background: #f6908a;
 }
 
-.swatch-magenta {
+.color-swatch:nth-child(4) {
     background: #ff9fe8;
 }
 
-.swatch-lavender {
+.color-swatch:nth-child(5) {
     background: #f9c0f7;
 }
 
-/* Optional: Add a label for the palette */
-.palette-label {
-    font-size: 0.85rem;
-    font-weight: 600;
+.color-palette-label {
+    width: 48px;
+    height: 48px;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--panel-alt);
     color: var(--text);
-    text-align: center;
-    width: 100%;
-    margin-bottom: 4px;
-    letter-spacing: 0.5px;
-    text-transform: uppercase;
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    transition: transform 150ms ease, border-color 150ms ease;
+}
+
+.color-palette-label:hover {
+    transform: rotate(30deg);
+    border-color: var(--accent);
 }

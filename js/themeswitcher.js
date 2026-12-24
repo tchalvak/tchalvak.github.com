@@ -38,20 +38,77 @@
     });
 
 
-    const swatches = document.querySelectorAll('.color-swatch');
+    const hslToHex = function (hue, saturation, lightness) {
+        const saturationRatio = saturation / 100;
+        const lightnessRatio = lightness / 100;
+        const chroma = (1 - Math.abs((2 * lightnessRatio) - 1)) * saturationRatio;
+        const section = hue / 60;
+        const secondary = chroma * (1 - Math.abs((section % 2) - 1));
+        let red = 0;
+        let green = 0;
+        let blue = 0;
 
-    swatches.forEach(function (swatch) {
-        swatch.addEventListener('click', function () {
-            const color = window.getComputedStyle(swatch).backgroundColor;
-            navigator.clipboard.writeText(color).then(function () {
-                // Optional: Show brief feedback
-                const originalTitle = swatch.title;
-                swatch.title = 'Copied!';
-                setTimeout(function () {
-                    swatch.title = originalTitle;
-                }, 1500);
+        if (section < 1) {
+            red = chroma; green = secondary;
+        } else if (section < 2) {
+            red = secondary; green = chroma;
+        } else if (section < 3) {
+            green = chroma; blue = secondary;
+        } else if (section < 4) {
+            green = secondary; blue = chroma;
+        } else if (section < 5) {
+            red = secondary; blue = chroma;
+        } else {
+            red = chroma; blue = secondary;
+        }
+
+        const match = lightnessRatio - (chroma / 2);
+        const toHex = function (channel) {
+            return Math.round((channel + match) * 255).toString(16).padStart(2, '0');
+        };
+        return '#' + toHex(red) + toHex(green) + toHex(blue);
+    };
+
+    const randomizePalette = function () {
+        const swatches = document.querySelectorAll('.color-swatch');
+        const baseHue = Math.floor(Math.random() * 360);
+        const spread = 18 + Math.floor(Math.random() * 42);
+        const offsetDirection = Math.random() > 0.5 ? 1 : -1;
+
+        swatches.forEach(function (swatch, index) {
+            const hue = (baseHue + (offsetDirection * spread * (index - 2)) + 360) % 360;
+            const saturation = 48 + Math.floor(Math.random() * 28);
+            const lightness = 58 + Math.floor(Math.random() * 18);
+            const color = hslToHex(hue, saturation, lightness);
+            swatch.style.background = color;
+            swatch.title = color;
+            swatch.setAttribute('aria-label', 'Copy ' + color);
+        });
+    };
+
+    document.addEventListener('DOMContentLoaded', function () {
+        randomizePalette();
+
+        document.querySelectorAll('.color-swatch').forEach(function (swatch) {
+            swatch.addEventListener('click', function () {
+                const color = swatch.title;
+                const feedback = function () {
+                    swatch.title = 'Copied!';
+                    setTimeout(function () {
+                        swatch.title = color;
+                    }, 1500);
+                };
+
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(color).then(feedback).catch(function () {});
+                }
             });
         });
+
+        const randomizeButton = document.querySelector('.color-palette-label');
+        if (randomizeButton) {
+            randomizeButton.addEventListener('click', randomizePalette);
+        }
     });
 
 
